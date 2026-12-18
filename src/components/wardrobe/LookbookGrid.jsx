@@ -9,7 +9,7 @@ const LOOKBOOK_ITEMS = [
     { id: 2, src: WARDROBE_DATA["kurta-sets"].looks[1]?.coverImg, title: "Classic Couture Kurta", caption: "Perfect finish, structured drape", span: "row-span-1 col-span-1" },
     { id: 3, src: WARDROBE_DATA.suits.looks[2]?.coverImg, title: "Imperial Bespoke Suit", caption: "Bespoke tailoring, sharp silhouette", span: "row-span-1 col-span-1" },
     { id: 4, src: WARDROBE_DATA["bandhagala-indo-western"].looks[4]?.coverImg, title: "Velvet Heritage Achkan", caption: "Regal styling with custom motifs", span: "row-span-2 col-span-1" },
-    { id: 5, src: WARDROBE_DATA["kurta-sets"].looks[2]?.coverImg, title: "Premium Handspun Set", caption: "Lightweight premium handspun cotton", span: "row-span-1 col-span-1" },
+    { id: 5, src: WARDROBE_DATA["kurta-sets"].looks[5]?.coverImg, title: "Premium Handspun Set", caption: "Lightweight premium handspun cotton", span: "row-span-1 col-span-1" },
     { id: 6, src: WARDROBE_DATA.suits.looks[3]?.coverImg, title: "The Pinstripe Modernist", caption: "Sophisticated formal wear", span: "row-span-1 col-span-1" },
     { id: 7, src: WARDROBE_DATA["bandhagala-indo-western"].looks[5]?.coverImg, title: "Silk Ceremonial Sherwani", caption: "Intricate tone-on-tone embroidery", span: "row-span-1 col-span-1" },
     { id: 8, src: WARDROBE_DATA.suits.looks[4]?.coverImg, title: "Festive Silk Suit", caption: "Rich texture and unmatched drape", span: "row-span-1 col-span-1" },

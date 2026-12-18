@@ -36,12 +36,18 @@ export default function SearchOverlay({ open, onClose }) {
             if (categoryData.looks) {
                 categoryData.looks.forEach((look, index) => {
                     const garmentId = look.id || `${categoryData.id || categorySlug}-${index}`;
+                    const detailText = [
+                        look.description,
+                        ...(look.details || []),
+                        look.bottom
+                    ].filter(Boolean).join(" • ");
                     items.push({
                         type: "garment",
                         name: look.name || `${categoryData.name} — Look ${index + 1}`,
                         desc: look.subcat 
                             ? `${categoryData.name} — ${look.subcat}`
-                            : `${categoryData.name} — Look ${index + 1}`,
+                            : (look.description ? look.description : `${categoryData.name} — Look ${index + 1}`),
+                        searchText: `${look.name || ""} ${categoryData.name || ""} ${detailText}`.toLowerCase(),
                         img: look.coverImg,
                         to: `/wardrobe/${categorySlug}#${garmentId}`
                     });
@@ -86,8 +92,9 @@ export default function SearchOverlay({ open, onClose }) {
         : SEARCHABLE_ITEMS.filter(item => {
             const name = item.name ? String(item.name).toLowerCase() : "";
             const desc = item.desc ? String(item.desc).toLowerCase() : "";
+            const extra = item.searchText ? String(item.searchText) : "";
             const q = query.toLowerCase();
-            return name.includes(q) || desc.includes(q);
+            return name.includes(q) || desc.includes(q) || extra.includes(q);
           }).slice(0, MAX_RESULTS);
 
     const categories = filteredItems.filter(i => i.type === "category" || i.type === "subcategory");
@@ -139,7 +146,7 @@ export default function SearchOverlay({ open, onClose }) {
                             <div className="text-white/40 text-xs sm:text-sm font-light space-y-4">
                                 <p className="font-luxe uppercase tracking-[0.2em] text-[var(--champagne)]">Suggested Searches</p>
                                 <div className="flex flex-wrap gap-3">
-                                    {["Sherwani", "Bandhgala", "Kurta", "Suits", "Accessories", "Loafer"].map(term => (
+                                    {["Blazer", "Bandhgala", "Jawahar", "Kurta", "Shaneel", "Accessories"].map(term => (
                                         <button
                                             key={term}
                                             onClick={() => setQuery(term)}

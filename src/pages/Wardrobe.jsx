@@ -8,14 +8,14 @@ import { WARDROBE_DATA } from "@/data/wardrobeData";
 const CATEGORIES = [
     {
         no: "01",
-        name: "Bandhagla & Indo-Western",
+        name: "Bandhgala Sets",
         slug: "bandhagala-indo-western",
         img: WARDROBE_DATA["bandhagala-indo-western"].looks[8]?.coverImg,
         pieces: WARDROBE_DATA["bandhagala-indo-western"].looks.length,
     },
     {
         no: "02",
-        name: "Sartorial Suits",
+        name: "Blazer Sets",
         slug: "suits",
         img: WARDROBE_DATA.suits.looks[2]?.coverImg,
         pieces: WARDROBE_DATA.suits.looks.length,
@@ -31,7 +31,7 @@ const CATEGORIES = [
         no: "04",
         name: "Jawahar Jacket Sets",
         slug: "jawahar-jackets",
-        img: WARDROBE_DATA["jawahar-jackets"].looks[2]?.coverImg,
+        img: WARDROBE_DATA["jawahar-jackets"].looks[0]?.coverImg,
         pieces: WARDROBE_DATA["jawahar-jackets"].looks.length,
     },
     {

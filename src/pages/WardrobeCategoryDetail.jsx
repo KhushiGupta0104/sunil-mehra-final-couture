@@ -77,7 +77,9 @@ export default function WardrobeCategoryDetail() {
         if (!selectedPiece) return [];
         const piece = allPieces.find(p => p.id === selectedPiece.id);
         if (!piece) return [];
-        const gallery = piece.gallery && piece.gallery.length > 0 ? piece.gallery : [piece.coverImg];
+        const gallery = piece.gallery && piece.gallery.length > 0
+            ? piece.gallery
+            : (piece.coverImg ? [piece.coverImg] : []);
         return gallery.map(imgSrc => ({
             ...piece,
             src: imgSrc
@@ -108,25 +110,6 @@ export default function WardrobeCategoryDetail() {
     }, [selectedPiece, activeOutfitImages]);
 
     const closeLightbox = useCallback(() => setSelectedPiece(null), []);
-
-    // Keyboard navigation for lightbox
-    useEffect(() => {
-        if (!selectedPiece) return;
-
-        const handleKeyDown = (e) => {
-            if (e.key === "ArrowLeft") handlePrev(e);
-            else if (e.key === "ArrowRight") handleNext(e);
-            else if (e.key === "Escape") closeLightbox();
-        };
-
-        window.addEventListener("keydown", handleKeyDown);
-        return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [selectedPiece, handlePrev, handleNext, closeLightbox]);
-
-    // Current image index for counter
-    const currentIndex = selectedPiece
-        ? allPieces.findIndex(p => p.coverImg === selectedPiece.coverImg) + 1
-        : 0;
 
     // Title & breadcrumb
     const pageTitle = isSubcategoryDetail ? subcatInfo.name : category.name;
@@ -254,7 +237,9 @@ export default function WardrobeCategoryDetail() {
                 {/* ═══ IMAGE GRID — 1 Tile per Shoot (Carousel) ═══ */}
                 <StaggerReveal staggerDelay={0.08} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12">
                     {displayedPieces.map((piece, pieceIndex) => {
-                        const images = piece.gallery && piece.gallery.length > 0 ? piece.gallery : [piece.coverImg];
+                        const images = piece.gallery && piece.gallery.length > 0
+                            ? piece.gallery
+                            : (piece.coverImg ? [piece.coverImg] : []);
                         const originalIndex = category.looks.indexOf(piece);
                         const pieceId = piece.id || `${category.id || categorySlug}-${originalIndex}`;
                         
@@ -266,24 +251,37 @@ export default function WardrobeCategoryDetail() {
                                 className="flex flex-col group"
                             >
                                 <div className="relative w-full aspect-[3/4] overflow-hidden bg-[var(--bone)] border border-[var(--hairline)] mb-5">
-                                    {/* Horizontal Scroll Container */}
-                                    <div className="flex h-full w-full overflow-x-auto snap-x snap-mandatory scroll-smooth [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none' }}>
-                                        {images.map((imgSrc, imgIndex) => (
-                                            <div 
-                                                key={imgIndex}
-                                                className="relative flex-shrink-0 w-full h-full snap-center cursor-pointer"
-                                                onClick={() => setSelectedPiece({ ...piece, src: imgSrc })}
-                                            >
-                                                <img
-                                                    src={imgSrc}
-                                                    alt={`${piece.name} - ${imgIndex + 1}`}
-                                                    loading="lazy"
-                                                    decoding="async"
-                                                    className="w-full h-full object-cover object-top transition-transform duration-[1.5s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
-                                                />
-                                            </div>
-                                        ))}
-                                    </div>
+                                    {images.length > 0 ? (
+                                        <div className="flex h-full w-full overflow-x-auto snap-x snap-mandatory scroll-smooth [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none' }}>
+                                            {images.map((imgSrc, imgIndex) => (
+                                                <div 
+                                                    key={imgIndex}
+                                                    className="relative flex-shrink-0 w-full h-full snap-center cursor-pointer"
+                                                    onClick={() => setSelectedPiece({ ...piece, src: imgSrc })}
+                                                >
+                                                    <img
+                                                        src={imgSrc}
+                                                        alt={`${piece.name} - ${imgIndex + 1}`}
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        className="w-full h-full object-cover object-top transition-transform duration-[1.5s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                                                    />
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <div
+                                            onClick={() => setSelectedPiece({ ...piece, src: null })}
+                                            className="w-full h-full bg-[var(--bone)] flex flex-col items-center justify-center text-center p-6 cursor-pointer gap-2"
+                                        >
+                                            <span className="font-luxe text-[9px] uppercase tracking-[0.3em] text-[var(--bronze)]">
+                                                Atelier Archive
+                                            </span>
+                                            <span className="font-italic-serif text-sm text-[var(--muted)]">
+                                                Visual Coming Soon
+                                            </span>
+                                        </div>
+                                    )}
 
                                     {/* Hover overlay (disabled pointer events so we can click/slide underneath) */}
                                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-500 pointer-events-none" />
@@ -298,13 +296,20 @@ export default function WardrobeCategoryDetail() {
                                     )}
                                 </div>
 
-                                <div className="flex justify-between items-center px-1">
-                                    <h3 className="font-luxe text-sm uppercase tracking-[0.2em] text-[var(--ink)]">
+                                <div
+                                    onClick={() => setSelectedPiece({ ...piece, src: images[0] || null })}
+                                    className="flex justify-between items-baseline gap-4 px-1 cursor-pointer"
+                                >
+                                    <h3 className="font-luxe text-sm uppercase tracking-[0.16em] text-[var(--ink)] group-hover:text-[var(--bronze)] transition-colors duration-300">
                                         {piece.name}
                                     </h3>
-                                    {images.length > 1 && (
-                                        <span className="font-italic-serif text-xs text-[var(--muted)] opacity-80">
+                                    {images.length > 1 ? (
+                                        <span className="font-italic-serif text-xs text-[var(--muted)] opacity-80 shrink-0">
                                             Slide →
+                                        </span>
+                                    ) : (
+                                        <span className="font-luxe text-[9px] uppercase tracking-[0.2em] text-[var(--muted)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 shrink-0">
+                                            Details
                                         </span>
                                     )}
                                 </div>
@@ -345,10 +350,12 @@ export default function WardrobeCategoryDetail() {
                     imageSrc={selectedPiece?.src || selectedPiece?.coverImg}
                     imageAlt={selectedPiece?.name}
                     title={pageTitle}
-                    indexInfo={selectedPiece ? `${activeOutfitImages.findIndex(img => img.src === (selectedPiece.src || selectedPiece.coverImg)) + 1} / ${activeOutfitImages.length}` : ""}
-                    onNext={handleNext}
-                    onPrev={handlePrev}
+                    indexInfo={selectedPiece && activeOutfitImages.length > 0 ? `${activeOutfitImages.findIndex(img => img.src === (selectedPiece.src || selectedPiece.coverImg)) + 1} / ${activeOutfitImages.length}` : ""}
+                    onNext={activeOutfitImages.length > 1 ? handleNext : undefined}
+                    onPrev={activeOutfitImages.length > 1 ? handlePrev : undefined}
                     subtitle={pageEdit}
+                    piece={selectedPiece}
+                    onSelectImage={(imgSrc) => setSelectedPiece(prev => prev ? ({ ...prev, src: imgSrc }) : null)}
                 />
 
                 {/* Bottom CTA */}

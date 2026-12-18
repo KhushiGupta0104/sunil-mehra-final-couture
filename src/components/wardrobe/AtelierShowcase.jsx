@@ -19,12 +19,12 @@ const REELS = [
     { 
         id: 2, 
         title: "The Architecture of a Suit", 
-        video: WARDROBE_DATA["jawahar-jackets"].looks[1]?.coverImg, 
+        video: WARDROBE_DATA["jawahar-jackets"].looks[7]?.coverImg, 
         description: "Discover the layers, canvas, and structure behind our bespoke silhouettes.",
         features: ["Bespoke Tailoring", "Signature Cut", "Lightweight Structure"],
         photos: [
-            { src: WARDROBE_DATA["jawahar-jackets"].looks[1]?.gallery?.[0] || WARDROBE_DATA["jawahar-jackets"].looks[1]?.coverImg, title: "Hand-finished Details", category: "Construction" },
-            { src: WARDROBE_DATA["jawahar-jackets"].looks[1]?.gallery?.[1] || WARDROBE_DATA["jawahar-jackets"].looks[1]?.coverImg, title: "Sartorial Precision", category: "Design" }
+            { src: WARDROBE_DATA["jawahar-jackets"].looks[7]?.gallery?.[0] || WARDROBE_DATA["jawahar-jackets"].looks[7]?.coverImg, title: "Hand-finished Details", category: "Construction" },
+            { src: WARDROBE_DATA["jawahar-jackets"].looks[7]?.gallery?.[1] || WARDROBE_DATA["jawahar-jackets"].looks[7]?.coverImg, title: "Sartorial Precision", category: "Design" }
         ]
     },
     { 

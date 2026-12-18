@@ -24,7 +24,7 @@ const galleryImages = [
     },
     { 
         id: 4, 
-        src: WARDROBE_DATA["kurta-sets"]?.looks?.[3]?.coverImg, 
+        src: WARDROBE_DATA["kurta-sets"]?.looks?.[4]?.coverImg, 
         title: "Evening Silhouette", 
         desc: "Elegance for the golden hour." 
     },

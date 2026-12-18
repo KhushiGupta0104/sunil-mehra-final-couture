@@ -20,7 +20,7 @@ export default function BookingWizard({ onCurationChange }) {
   useEffect(() => {
     // Generate flat catalog from WARDROBE_DATA
     const flatCatalog = Object.values(WARDROBE_DATA).flatMap(categoryData => 
-        (categoryData.looks || []).map((look, index) => ({
+        (categoryData.looks || []).filter(look => Boolean(look.coverImg)).map((look, index) => ({
             id: look.id || `${categoryData.name ? categoryData.name.replace(/\s+/g, '-').toLowerCase() : 'category'}-${index}`,
             name: look.name || `${categoryData.name} — Look ${index + 1}`,
             image_url: look.coverImg,
@@ -107,11 +107,11 @@ export default function BookingWizard({ onCurationChange }) {
   // FULL SCREEN CURATION VIEW
   if (step === 2) {
     const categoryOrder = [
-      "Bandhagla Sets & Indo-western",
-      "Jawahar Jackets",
+      "Bandhgala Sets",
+      "Jawahar Jacket Sets",
       "Kurta Sets",
       "Winter Collection",
-      "Suits",
+      "Blazer Sets",
       "Accessories"
     ];
     const categories = Array.from(new Set(catalog.map(d => d.category))).sort((a, b) => {
