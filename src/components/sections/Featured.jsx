@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import ScrollReveal, { StaggerReveal, StaggerItem } from "@/components/ui/ScrollReveal";
-import Lightbox from "@/components/shared/Lightbox";
 
 import { WARDROBE_DATA } from "@/data/wardrobeData";
+import { getPieceRoute } from "@/utils/wardrobeLookup";
 
 const IVORY_PRODUCTS = [
     {
@@ -11,6 +12,8 @@ const IVORY_PRODUCTS = [
         name: "The Artisan Kurta Set",
         desc: "A masterful blend of traditional hand-embroidery and modern tailoring, crafted for the discerning eye.",
         tag: "Couture",
+        categorySlug: "kurta-sets",
+        look: WARDROBE_DATA["kurta-sets"].looks[0],
         front: WARDROBE_DATA["kurta-sets"].looks[0]?.coverImg,
         back: WARDROBE_DATA["kurta-sets"].looks[0]?.gallery?.[0] || WARDROBE_DATA["kurta-sets"].looks[0]?.coverImg,
     },
@@ -19,6 +22,8 @@ const IVORY_PRODUCTS = [
         name: "Emerald Embroidered Sherwani",
         desc: "Rich, vivid silk elevated by intricate botanical motifs in an exquisite display of craftsmanship.",
         tag: "New",
+        categorySlug: "bandhagala-indo-western",
+        look: WARDROBE_DATA["bandhagala-indo-western"].looks[8],
         front: WARDROBE_DATA["bandhagala-indo-western"].looks[8]?.coverImg,
         back: WARDROBE_DATA["bandhagala-indo-western"].looks[8]?.gallery?.[0] || WARDROBE_DATA["bandhagala-indo-western"].looks[8]?.coverImg,
     },
@@ -27,6 +32,8 @@ const IVORY_PRODUCTS = [
         name: "Classic Studio Bandhgala",
         desc: "Timeless silhouette meeting bespoke precision, finished with our signature detailing.",
         tag: null,
+        categorySlug: "bandhagala-indo-western",
+        look: WARDROBE_DATA["bandhagala-indo-western"].looks[1],
         front: WARDROBE_DATA["bandhagala-indo-western"].looks[1]?.coverImg,
         back: WARDROBE_DATA["bandhagala-indo-western"].looks[1]?.gallery?.[0] || WARDROBE_DATA["bandhagala-indo-western"].looks[1]?.coverImg,
     },
@@ -38,6 +45,8 @@ const COLORED_PRODUCTS = [
         name: "The Sartorial Tailored Suit",
         desc: "Sharply cut to perfection, this ensemble balances classic menswear with a modern, confident drape.",
         tag: "New",
+        categorySlug: "suits",
+        look: WARDROBE_DATA.suits.looks[0],
         front: WARDROBE_DATA.suits.looks[0]?.coverImg,
         back: WARDROBE_DATA.suits.looks[0]?.gallery?.[0] || WARDROBE_DATA.suits.looks[0]?.coverImg,
     },
@@ -46,6 +55,8 @@ const COLORED_PRODUCTS = [
         name: "Midnight Blue Velvet Suit",
         desc: "Luxurious velvet infused with subtle vibrancy, designed for commanding presence at any evening affair.",
         tag: null,
+        categorySlug: "bandhagala-indo-western",
+        look: WARDROBE_DATA["bandhagala-indo-western"].looks[2],
         front: WARDROBE_DATA["bandhagala-indo-western"].looks[2]?.coverImg,
         back: WARDROBE_DATA["bandhagala-indo-western"].looks[2]?.gallery?.[0] || WARDROBE_DATA["bandhagala-indo-western"].looks[2]?.coverImg,
     },
@@ -54,38 +65,14 @@ const COLORED_PRODUCTS = [
         name: "Heritage Couture Sherwani",
         desc: "Regal elegance redefined through meticulous hand-woven textures and an uncompromising fit.",
         tag: "Couture",
+        categorySlug: "bandhagala-indo-western",
+        look: WARDROBE_DATA["bandhagala-indo-western"].looks[3],
         front: WARDROBE_DATA["bandhagala-indo-western"].looks[3]?.coverImg,
         back: WARDROBE_DATA["bandhagala-indo-western"].looks[3]?.gallery?.[0] || WARDROBE_DATA["bandhagala-indo-western"].looks[3]?.coverImg,
     },
 ];
 
-const ALL_PRODUCTS = [...IVORY_PRODUCTS, ...COLORED_PRODUCTS];
-
 export default function Featured() {
-    const [selectedProd, setSelectedProd] = useState(null);
-
-    useEffect(() => {
-        if (selectedProd) {
-            document.body.classList.add("no-scroll");
-        } else {
-            document.body.classList.remove("no-scroll");
-        }
-        return () => document.body.classList.remove("no-scroll");
-    }, [selectedProd]);
-
-    const handlePrev = (e) => {
-        e.stopPropagation();
-        const currentIndex = ALL_PRODUCTS.findIndex((p) => p.id === selectedProd.id);
-        const prevIndex = (currentIndex - 1 + ALL_PRODUCTS.length) % ALL_PRODUCTS.length;
-        setSelectedProd(ALL_PRODUCTS[prevIndex]);
-    };
-
-    const handleNext = (e) => {
-        e.stopPropagation();
-        const currentIndex = ALL_PRODUCTS.findIndex((p) => p.id === selectedProd.id);
-        const nextIndex = (currentIndex + 1) % ALL_PRODUCTS.length;
-        setSelectedProd(ALL_PRODUCTS[nextIndex]);
-    };
 
     return (
         <section
@@ -130,7 +117,7 @@ export default function Featured() {
                     <StaggerReveal staggerDelay={0.15} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12 sm:gap-x-8 sm:gap-y-16">
                         {IVORY_PRODUCTS.map((prod, idx) => (
                             <StaggerItem key={prod.id} variant="fade-up">
-                                <ProductCard prod={prod} onSelect={setSelectedProd} featured={idx === 0} />
+                                <ProductCard prod={prod} featured={idx === 0} />
                             </StaggerItem>
                         ))}
                     </StaggerReveal>
@@ -160,48 +147,38 @@ export default function Featured() {
                     <StaggerReveal staggerDelay={0.15} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12 sm:gap-x-8 sm:gap-y-16">
                         {COLORED_PRODUCTS.map((prod) => (
                             <StaggerItem key={prod.id} variant="fade-up">
-                                <ProductCard prod={prod} onSelect={setSelectedProd} />
+                                <ProductCard prod={prod} />
                             </StaggerItem>
                         ))}
                     </StaggerReveal>
                 </div>
 
             </div>
-
-            {/* Premium Lightbox Modal */}
-            <Lightbox 
-                isOpen={!!selectedProd}
-                onClose={() => setSelectedProd(null)}
-                imageSrc={selectedProd?.front}
-                imageAlt={selectedProd?.name}
-                title={selectedProd ? `FEATURED / PIECES — ${selectedProd.name.toUpperCase()}` : ""}
-                subtitle={selectedProd?.desc}
-                onNext={handleNext}
-                onPrev={handlePrev}
-            />
         </section>
     );
 }
 
-/** Individual product card with hover effects */
-function ProductCard({ prod, onSelect, featured = false }) {
+/** Individual product card linking directly to its piece in the Wardrobe */
+function ProductCard({ prod }) {
+    const to = getPieceRoute(prod.categorySlug, prod.look);
+    const displayTitle = prod.look?.name || prod.name;
+
     return (
-        <button
-            type="button"
-            onClick={(e) => { e.preventDefault(); onSelect(prod); }}
+        <Link
+            to={to}
             className="block w-full flex flex-col group text-left"
             data-testid={`product-${prod.id}`}
         >
             <div className="relative overflow-hidden border border-[var(--hairline)] aspect-[3/4] bg-[var(--bone)] shadow-sm">
                 <img
                     src={prod.front}
-                    alt={prod.name}
+                    alt={displayTitle}
                     loading="lazy"
                     className="w-full h-full object-cover object-top transition-transform duration-[2.5s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                 />
                 <img
                     src={prod.back}
-                    alt={prod.name}
+                    alt={displayTitle}
                     loading="lazy"
                     className="absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
                 />
@@ -215,10 +192,12 @@ function ProductCard({ prod, onSelect, featured = false }) {
             </div>
             <div className="mt-4 flex items-start justify-between gap-4 w-full">
                 <h4 className="font-luxe text-xs uppercase tracking-[0.1em] text-[var(--ink)] group-hover:text-[var(--bronze)] transition duration-300">
-                    {prod.name}
+                    {displayTitle}
                 </h4>
-
+                <span className="font-luxe text-[9px] uppercase tracking-[0.2em] text-[var(--bronze)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 shrink-0">
+                    View →
+                </span>
             </div>
-        </button>
+        </Link>
     );
 }

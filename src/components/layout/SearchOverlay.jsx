@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { WARDROBE_DATA } from "@/data/wardrobeData";
+import { getPieceRoute } from "@/utils/wardrobeLookup";
 
 export default function SearchOverlay({ open, onClose }) {
     // Dynamically build the search index from WARDROBE_DATA
@@ -49,7 +50,7 @@ export default function SearchOverlay({ open, onClose }) {
                             : (look.description ? look.description : `${categoryData.name} — Look ${index + 1}`),
                         searchText: `${look.name || ""} ${categoryData.name || ""} ${detailText}`.toLowerCase(),
                         img: look.coverImg,
-                        to: `/wardrobe/${categorySlug}#${garmentId}`
+                        to: getPieceRoute(categorySlug, look)
                     });
                 });
             }

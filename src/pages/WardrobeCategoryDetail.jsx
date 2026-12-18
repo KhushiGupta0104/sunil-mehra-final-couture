@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useSearchParams, useLocation, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import ScrollReveal, { StaggerReveal, StaggerItem } from "@/components/ui/ScrollReveal";
 import Lightbox from "@/components/shared/Lightbox";
@@ -8,6 +8,8 @@ import { WARDROBE_DATA } from "@/data/wardrobeData";
 
 export default function WardrobeCategoryDetail() {
     const { categorySlug, subCategorySlug } = useParams();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const { hash } = useLocation();
     const category = WARDROBE_DATA[categorySlug];
     const [selectedPiece, setSelectedPiece] = useState(null);
 
@@ -19,6 +21,36 @@ export default function WardrobeCategoryDetail() {
         setSelectedPiece(null);
         setVisibleCount(ITEMS_PER_PAGE);
     }, [categorySlug, subCategorySlug]);
+
+    // Auto-open & scroll to deep-linked piece (?piece=<id> or #<id>)
+    useEffect(() => {
+        if (!category) return;
+        const targetId = searchParams.get("piece") || (hash ? decodeURIComponent(hash.replace(/^#/, "")) : "");
+        if (!targetId) return;
+
+        const targetList = (categorySlug === "accessories" && subCategorySlug)
+            ? category.looks.filter(p => p.subcat === subCategorySlug)
+            : category.looks;
+
+        const idx = targetList.findIndex(p => p.id === targetId);
+        if (idx === -1) return;
+
+        if (idx >= visibleCount) {
+            setVisibleCount(Math.ceil((idx + 1) / ITEMS_PER_PAGE) * ITEMS_PER_PAGE);
+        }
+
+        const matched = targetList[idx];
+        setSelectedPiece({
+            ...matched,
+            src: matched.coverImg || matched.gallery?.[0] || null
+        });
+
+        const timer = setTimeout(() => {
+            const el = document.getElementById(targetId);
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 120);
+        return () => clearTimeout(timer);
+    }, [category, categorySlug, subCategorySlug, searchParams, hash]);
 
     // Lock body scroll when lightbox is open
     useEffect(() => {
@@ -109,7 +141,14 @@ export default function WardrobeCategoryDetail() {
         }
     }, [selectedPiece, activeOutfitImages]);
 
-    const closeLightbox = useCallback(() => setSelectedPiece(null), []);
+    const closeLightbox = useCallback(() => {
+        setSelectedPiece(null);
+        if (searchParams.has("piece")) {
+            const next = new URLSearchParams(searchParams);
+            next.delete("piece");
+            setSearchParams(next, { replace: true });
+        }
+    }, [searchParams, setSearchParams]);
 
     // Title & breadcrumb
     const pageTitle = isSubcategoryDetail ? subcatInfo.name : category.name;

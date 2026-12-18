@@ -1,20 +1,21 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import ScrollReveal, { StaggerReveal, StaggerItem } from "@/components/ui/ScrollReveal";
 
 import { WARDROBE_DATA } from "@/data/wardrobeData";
+import { getPieceRoute } from "@/utils/wardrobeLookup";
 
 const LOOKBOOK_ITEMS = [
-    { id: 1, src: WARDROBE_DATA.suits.looks[1]?.coverImg, title: "The Royal Suit", caption: "Premium silk with handcrafted embroidery", span: "row-span-2 col-span-1" },
-    { id: 2, src: WARDROBE_DATA["kurta-sets"].looks[1]?.coverImg, title: "Classic Couture Kurta", caption: "Perfect finish, structured drape", span: "row-span-1 col-span-1" },
-    { id: 3, src: WARDROBE_DATA.suits.looks[2]?.coverImg, title: "Imperial Bespoke Suit", caption: "Bespoke tailoring, sharp silhouette", span: "row-span-1 col-span-1" },
-    { id: 4, src: WARDROBE_DATA["bandhagala-indo-western"].looks[4]?.coverImg, title: "Velvet Heritage Achkan", caption: "Regal styling with custom motifs", span: "row-span-2 col-span-1" },
-    { id: 5, src: WARDROBE_DATA["kurta-sets"].looks[5]?.coverImg, title: "Premium Handspun Set", caption: "Lightweight premium handspun cotton", span: "row-span-1 col-span-1" },
-    { id: 6, src: WARDROBE_DATA.suits.looks[3]?.coverImg, title: "The Pinstripe Modernist", caption: "Sophisticated formal wear", span: "row-span-1 col-span-1" },
-    { id: 7, src: WARDROBE_DATA["bandhagala-indo-western"].looks[5]?.coverImg, title: "Silk Ceremonial Sherwani", caption: "Intricate tone-on-tone embroidery", span: "row-span-1 col-span-1" },
-    { id: 8, src: WARDROBE_DATA.suits.looks[4]?.coverImg, title: "Festive Silk Suit", caption: "Rich texture and unmatched drape", span: "row-span-1 col-span-1" },
-    { id: 9, src: WARDROBE_DATA["winter-collection"].looks[0]?.coverImg, title: "The Signature Weave", caption: "Heritage craftsmanship", span: "row-span-1 col-span-1" },
-    { id: 10, src: WARDROBE_DATA.suits.looks[5]?.coverImg, title: "The Luxe Couture Suit", caption: "Luxurious texture and form", span: "row-span-1 col-span-1" },
+    { id: 1, categorySlug: "suits", look: WARDROBE_DATA.suits.looks[1], span: "row-span-2 col-span-1" },
+    { id: 2, categorySlug: "kurta-sets", look: WARDROBE_DATA["kurta-sets"].looks[1], span: "row-span-1 col-span-1" },
+    { id: 3, categorySlug: "suits", look: WARDROBE_DATA.suits.looks[2], span: "row-span-1 col-span-1" },
+    { id: 4, categorySlug: "bandhagala-indo-western", look: WARDROBE_DATA["bandhagala-indo-western"].looks[4], span: "row-span-2 col-span-1" },
+    { id: 5, categorySlug: "kurta-sets", look: WARDROBE_DATA["kurta-sets"].looks[5], span: "row-span-1 col-span-1" },
+    { id: 6, categorySlug: "suits", look: WARDROBE_DATA.suits.looks[3], span: "row-span-1 col-span-1" },
+    { id: 7, categorySlug: "bandhagala-indo-western", look: WARDROBE_DATA["bandhagala-indo-western"].looks[5], span: "row-span-1 col-span-1" },
+    { id: 8, categorySlug: "suits", look: WARDROBE_DATA.suits.looks[4], span: "row-span-1 col-span-1" },
+    { id: 9, categorySlug: "winter-collection", look: WARDROBE_DATA["winter-collection"].looks[0], span: "row-span-1 col-span-1" },
+    { id: 10, categorySlug: "suits", look: WARDROBE_DATA.suits.looks[5], span: "row-span-1 col-span-1" },
 ];
 
 export default function LookbookGrid() {
@@ -41,29 +42,37 @@ export default function LookbookGrid() {
 
                 {/* High Density Masonry Grid */}
                 <StaggerReveal staggerDelay={0.08} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[300px] sm:auto-rows-[350px]">
-                    {LOOKBOOK_ITEMS.map((item) => (
-                        <StaggerItem key={item.id} variant="fade-up" className={`${item.span} group relative overflow-hidden bg-[var(--bone)] border border-[var(--hairline)] shadow-sm`}>
-                            <img
-                                src={item.src}
-                                alt={item.title}
-                                loading="lazy"
-                                decoding="async"
-                                className="w-full h-full object-cover object-top transition-transform duration-[2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
-                            />
-                            {/* Hover info overlay */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6 pointer-events-none">
-                                <span className="font-luxe text-[8px] uppercase tracking-[0.3em] text-[var(--champagne)] mb-1">
-                                    Couture Lookbook
-                                </span>
-                                <h4 className="font-display text-white text-base tracking-wide leading-tight">
-                                    {item.title}
-                                </h4>
-                                <p className="font-italic-serif text-xs text-white/70 mt-1">
-                                    {item.caption}
-                                </p>
-                            </div>
-                        </StaggerItem>
-                    ))}
+                    {LOOKBOOK_ITEMS.map((item) => {
+                        const look = item.look;
+                        const to = getPieceRoute(item.categorySlug, look);
+                        return (
+                            <StaggerItem key={item.id} variant="fade-up" className={`${item.span} group relative overflow-hidden bg-[var(--bone)] border border-[var(--hairline)] shadow-sm`}>
+                                <Link to={to} className="block w-full h-full">
+                                    <img
+                                        src={look?.coverImg}
+                                        alt={look?.name}
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="w-full h-full object-cover object-top transition-transform duration-[2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                                    />
+                                    {/* Hover info overlay */}
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6 pointer-events-none">
+                                        <span className="font-luxe text-[8px] uppercase tracking-[0.3em] text-[#c9b48b] mb-1">
+                                            {WARDROBE_DATA[item.categorySlug]?.name || "Couture Lookbook"}
+                                        </span>
+                                        <h4 className="font-display text-white text-base tracking-wide leading-tight">
+                                            {look?.name}
+                                        </h4>
+                                        {look?.details?.length > 0 && (
+                                            <p className="font-italic-serif text-xs text-white/80 mt-1 line-clamp-1">
+                                                {look.details.slice(0, 3).join(" · ")}
+                                            </p>
+                                        )}
+                                    </div>
+                                </Link>
+                            </StaggerItem>
+                        );
+                    })}
                 </StaggerReveal>
             </div>
         </section>

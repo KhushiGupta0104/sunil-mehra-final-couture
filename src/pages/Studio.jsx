@@ -5,6 +5,7 @@ import ScrollReveal from "@/components/ui/ScrollReveal";
 import BespokeJourney from "@/components/sections/BespokeJourney";
 
 import { WARDROBE_DATA } from "@/data/wardrobeData";
+import { getPieceRoute } from "@/utils/wardrobeLookup";
 
 function AnimatedCounter({ target, label }) {
     const ref = useRef(null);
@@ -43,11 +44,14 @@ export default function Studio() {
             <div className="max-w-[1500px] mx-auto w-full flex-1 flex flex-col justify-center py-6 lg:py-0">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
                     <ScrollReveal variant="fade-right">
-                        <div className="relative aspect-[4/5] lg:aspect-auto lg:h-[65vh] overflow-hidden border border-[var(--hairline-strong)]">
+                        <Link
+                            to={getPieceRoute("suits", WARDROBE_DATA.suits.looks[3])}
+                            className="block relative aspect-[4/5] lg:aspect-auto lg:h-[65vh] overflow-hidden border border-[var(--hairline-strong)] group"
+                        >
                             <img
                                 src={WARDROBE_DATA.suits.looks[3]?.coverImg}
-                                alt="Studio Details"
-                                className="w-full h-full object-cover object-top"
+                                alt={WARDROBE_DATA.suits.looks[3]?.name || "Studio Details"}
+                                className="w-full h-full object-cover object-top transition-transform duration-[1.5s] group-hover:scale-[1.03]"
                             />
                             <div className="absolute top-6 left-6 right-6 flex items-center justify-between text-[var(--bone)]">
                                 <p className="eyebrow !text-[var(--champagne)]">The Studio</p>
@@ -55,7 +59,7 @@ export default function Studio() {
                                     Delhi Flagship
                                 </p>
                             </div>
-                        </div>
+                        </Link>
                     </ScrollReveal>
  
                     <div>

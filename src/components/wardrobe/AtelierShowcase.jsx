@@ -1,13 +1,17 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 
 import { WARDROBE_DATA } from "@/data/wardrobeData";
+import { getPieceRoute } from "@/utils/wardrobeLookup";
 
 const REELS = [
     { 
         id: 1, 
         title: "The Hand-Stitched Canvas", 
+        categorySlug: "kurta-sets",
+        look: WARDROBE_DATA["kurta-sets"].looks[4],
         video: WARDROBE_DATA["kurta-sets"].looks[4]?.coverImg, 
         description: "A close look at the intricate threadwork that defines our premium kurta sets.",
         features: ["Handspun Silk", "Tone-on-tone embroidery", "Fluid drape"],
@@ -19,6 +23,8 @@ const REELS = [
     { 
         id: 2, 
         title: "The Architecture of a Suit", 
+        categorySlug: "jawahar-jackets",
+        look: WARDROBE_DATA["jawahar-jackets"].looks[7],
         video: WARDROBE_DATA["jawahar-jackets"].looks[7]?.coverImg, 
         description: "Discover the layers, canvas, and structure behind our bespoke silhouettes.",
         features: ["Bespoke Tailoring", "Signature Cut", "Lightweight Structure"],
@@ -30,6 +36,8 @@ const REELS = [
     { 
         id: 3, 
         title: "The Heritage Achkan", 
+        categorySlug: "bandhagala-indo-western",
+        look: WARDROBE_DATA["bandhagala-indo-western"].looks[7],
         video: WARDROBE_DATA["bandhagala-indo-western"].looks[7]?.coverImg, 
         description: "Regal silhouettes that command presence, crafted for extraordinary moments.",
         features: ["Zardosi Embroidery", "Velvet & Silk", "Regal Silhouette"],
@@ -111,22 +119,33 @@ export default function AtelierShowcase() {
 
                     {/* Center: Main Feature Panel */}
                     <div className="lg:col-span-4 order-2 lg:order-2">
-                        <div className="relative aspect-[3/4] lg:aspect-[4/5] w-full overflow-hidden bg-[var(--bone)] border border-[var(--hairline)] shadow-md group">
+                        <Link
+                            to={getPieceRoute(activeReel.categorySlug, activeReel.look)}
+                            className="block relative aspect-[3/4] lg:aspect-[4/5] w-full overflow-hidden bg-[var(--bone)] border border-[var(--hairline)] shadow-md group"
+                        >
                             <AnimatePresence mode="wait">
                                 <motion.img
                                     key={activeReel.id}
                                     src={activeReel.video}
-                                    alt={activeReel.title}
+                                    alt={activeReel.look?.name || activeReel.title}
                                     loading="lazy"
                                     decoding="async"
                                     initial={{ opacity: 0, scale: 1.02 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0 }}
                                     transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                                    className="w-full h-full object-cover object-top"
+                                    className="w-full h-full object-cover object-top transition-transform duration-[1.5s] group-hover:scale-[1.03]"
                                 />
                             </AnimatePresence>
-                        </div>
+                            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent p-5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                                <span className="font-luxe text-[8px] uppercase tracking-[0.25em] text-[#c9b48b] block">
+                                    View Piece Details
+                                </span>
+                                <p className="font-display text-white text-sm mt-0.5">
+                                    {activeReel.look?.name}
+                                </p>
+                            </div>
+                        </Link>
                     </div>
 
                     {/* Right: Fine Details Stack */}
@@ -148,20 +167,22 @@ export default function AtelierShowcase() {
                                         transition={{ duration: 0.5, delay: idx * 0.1 }}
                                         className={`group relative w-full overflow-hidden bg-[var(--bone)] border border-[var(--hairline)] shadow-sm aspect-square md:aspect-[4/5]`}
                                     >
-                                        <img
-                                            src={photo.src}
-                                            alt={photo.title}
-                                            loading="lazy"
-                                            className="w-full h-full object-cover object-top transition-transform duration-[2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
-                                        />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-5 pointer-events-none">
-                                            <span className="font-luxe text-[9px] uppercase tracking-[0.25em] text-[var(--champagne)] mb-1">
-                                                {photo.category}
-                                            </span>
-                                            <h4 className="font-display text-white text-sm uppercase tracking-wider">
-                                                {photo.title}
-                                            </h4>
-                                        </div>
+                                        <Link to={getPieceRoute(activeReel.categorySlug, activeReel.look)} className="block w-full h-full">
+                                            <img
+                                                src={photo.src}
+                                                alt={photo.title}
+                                                loading="lazy"
+                                                className="w-full h-full object-cover object-top transition-transform duration-[2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                                            />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-5 pointer-events-none">
+                                                <span className="font-luxe text-[9px] uppercase tracking-[0.25em] text-[var(--champagne)] mb-1">
+                                                    {photo.category}
+                                                </span>
+                                                <h4 className="font-display text-white text-sm uppercase tracking-wider">
+                                                    {photo.title}
+                                                </h4>
+                                            </div>
+                                        </Link>
                                     </motion.div>
                                 ))}
                             </motion.div>

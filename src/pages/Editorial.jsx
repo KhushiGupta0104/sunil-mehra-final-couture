@@ -1,8 +1,10 @@
 import React, { useRef } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 
 import { WARDROBE_DATA } from "@/data/wardrobeData";
+import { getPieceRoute } from "@/utils/wardrobeLookup";
 
 const STORIES = [
     {
@@ -11,6 +13,8 @@ const STORIES = [
         title: "Mirage & Majesty",
         excerpt: "Shot against the stark, dramatic landscapes of the Thar desert, the Mirage Suit emerges as a mirage of pristine tailoring. The stark white fabric contrasts sharply with the rugged, ancient stone, embodying the duality of the modern maharaja: rooted in history, yet decidedly contemporary.",
         quote: "There is an unspoken power in wearing white against the wild.",
+        categorySlug: "kurta-sets",
+        look: WARDROBE_DATA["kurta-sets"].looks[6],
         img: WARDROBE_DATA["kurta-sets"].looks[6]?.coverImg,
         align: "left"
     },
@@ -20,6 +24,8 @@ const STORIES = [
         title: "The Woven Journey",
         excerpt: "Our signature leather duffle is not merely constructed; it is woven by hand. The intricate bottega-style weave requires over forty hours of continuous craftsmanship, resulting in a travel companion that ages beautifully, acquiring a patina unique to your journeys.",
         quote: "Details are not the details. They make the design.",
+        categorySlug: "accessories",
+        look: WARDROBE_DATA["accessories"].looks[2],
         img: WARDROBE_DATA["accessories"].looks[2]?.coverImg,
         align: "right"
     },
@@ -29,6 +35,8 @@ const STORIES = [
         title: "The White Sands",
         excerpt: "An ode to ethereal lightness. The new menswear line embraces fluid silhouettes and breathable cashmeres. Hand-embroidered with subtle metallic threading, this suit catches the golden hour light, making it the perfect statement for a destination occasion.",
         quote: "Elegance is the only beauty that never fades.",
+        categorySlug: "bandhagala-indo-western",
+        look: WARDROBE_DATA["bandhagala-indo-western"].looks[9],
         img: WARDROBE_DATA["bandhagala-indo-western"].looks[9]?.coverImg,
         align: "left"
     },
@@ -43,10 +51,10 @@ function EditorialBlock({ story, index }) {
             {/* Image Column */}
             <div className={`w-full md:w-1/2 ${story.align === 'center' ? 'md:w-full' : ''}`}>
                 <ScrollReveal variant="fade-up">
-                    <div className="relative group overflow-hidden border border-[rgba(250,246,239,0.15)]">
+                    <Link to={getPieceRoute(story.categorySlug, story.look)} className="block relative group overflow-hidden border border-[rgba(250,246,239,0.15)]">
                         <motion.img
                             src={story.img}
-                            alt={story.title}
+                            alt={story.look?.name || story.title}
                             loading="lazy"
                             decoding="async"
                             className={`w-full object-cover object-top transition-transform duration-1000 group-hover:scale-105 ${story.align === 'center' ? 'h-[70vh] md:h-[80vh]' : 'h-[60vh] md:h-[80vh]'}`}
@@ -56,7 +64,7 @@ function EditorialBlock({ story, index }) {
                         <span className="absolute top-6 left-6 font-display text-4xl text-[var(--bone)] mix-blend-overlay">
                             {story.no}
                         </span>
-                    </div>
+                    </Link>
                 </ScrollReveal>
             </div>
 

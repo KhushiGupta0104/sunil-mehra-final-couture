@@ -1,6 +1,8 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 
+import { findWardrobeMatchByImage, getPieceRoute } from "@/utils/wardrobeLookup";
 import walletImg from "@/assets/images/Accessories/ostrich_wallet.jpg";
 import bagImg from "@/assets/images/Accessories/Bags/IMG_9408_copy_2_-_Copy.jpg";
 import winterImg from "@/assets/images/Winter/new_winter_suit.jpg";
@@ -60,74 +62,82 @@ export default function CinematicCanvas() {
                         
                         {/* Box 1 */}
                         <ScrollReveal variant="fade-up" className="group relative overflow-hidden aspect-[4/5] bg-[var(--bone)] border border-[var(--hairline)] shadow-sm">
-                            <img
-                                src={walletImg}
-                                alt="Leather Wallet"
-                                loading="lazy"
-                                className="w-full h-full object-cover transition-transform duration-[1.8s] group-hover:scale-105"
-                            />
-                            <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm p-4 border border-[var(--hairline)] transition-all duration-500 opacity-0 group-hover:opacity-100">
-                                <span className="font-luxe text-[8px] uppercase tracking-wider text-[var(--bronze)] block">
-                                    Leather Craft
-                                </span>
-                                <h4 className="font-display text-xs font-semibold text-[var(--ink)] mt-0.5">
-                                    Ostrich Leather Wallet
-                                </h4>
-                            </div>
+                            <Link to={findWardrobeMatchByImage(walletImg) ? getPieceRoute(findWardrobeMatchByImage(walletImg).categorySlug, findWardrobeMatchByImage(walletImg).piece) : "/wardrobe/accessories/ostrich-leather-wallet"} className="block w-full h-full">
+                                <img
+                                    src={walletImg}
+                                    alt="Leather Wallet"
+                                    loading="lazy"
+                                    className="w-full h-full object-cover transition-transform duration-[1.8s] group-hover:scale-105"
+                                />
+                                <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm p-4 border border-[var(--hairline)] transition-all duration-500 opacity-0 group-hover:opacity-100">
+                                    <span className="font-luxe text-[8px] uppercase tracking-wider text-[var(--bronze)] block">
+                                        Leather Craft
+                                    </span>
+                                    <h4 className="font-display text-xs font-semibold text-[var(--ink)] mt-0.5">
+                                        Ostrich Leather Wallet
+                                    </h4>
+                                </div>
+                            </Link>
                         </ScrollReveal>
 
                         {/* Box 2 */}
                         <ScrollReveal variant="fade-up" delay={0.1} className="group relative overflow-hidden aspect-[4/5] bg-[var(--bone)] border border-[var(--hairline)] shadow-sm">
-                            <img
-                                src={bagImg}
-                                alt="Travel Duffle"
-                                loading="lazy"
-                                className="w-full h-full object-cover transition-transform duration-[1.8s] group-hover:scale-105"
-                            />
-                            <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm p-4 border border-[var(--hairline)] transition-all duration-500 opacity-0 group-hover:opacity-100">
-                                <span className="font-luxe text-[8px] uppercase tracking-wider text-[var(--bronze)] block">
-                                    Travel
-                                </span>
-                                <h4 className="font-display text-xs font-semibold text-[var(--ink)] mt-0.5">
-                                    Hand-crafted Duffle Bag
-                                </h4>
-                            </div>
+                            <Link to={findWardrobeMatchByImage(bagImg) ? getPieceRoute(findWardrobeMatchByImage(bagImg).categorySlug, findWardrobeMatchByImage(bagImg).piece) : "/wardrobe/accessories/bags"} className="block w-full h-full">
+                                <img
+                                    src={bagImg}
+                                    alt="Travel Duffle"
+                                    loading="lazy"
+                                    className="w-full h-full object-cover transition-transform duration-[1.8s] group-hover:scale-105"
+                                />
+                                <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm p-4 border border-[var(--hairline)] transition-all duration-500 opacity-0 group-hover:opacity-100">
+                                    <span className="font-luxe text-[8px] uppercase tracking-wider text-[var(--bronze)] block">
+                                        Travel
+                                    </span>
+                                    <h4 className="font-display text-xs font-semibold text-[var(--ink)] mt-0.5">
+                                        Hand-crafted Duffle Bag
+                                    </h4>
+                                </div>
+                            </Link>
                         </ScrollReveal>
 
                         {/* Box 3 */}
                         <ScrollReveal variant="fade-up" className="group relative overflow-hidden aspect-[4/5] bg-[var(--bone)] border border-[var(--hairline)] shadow-sm">
-                            <img
-                                src={winterImg}
-                                alt="Winter Suit"
-                                loading="lazy"
-                                className="w-full h-full object-cover transition-transform duration-[1.8s] group-hover:scale-105"
-                            />
-                            <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm p-4 border border-[var(--hairline)] transition-all duration-500 opacity-0 group-hover:opacity-100">
-                                <span className="font-luxe text-[8px] uppercase tracking-wider text-[var(--bronze)] block">
-                                    Winter
-                                </span>
-                                <h4 className="font-display text-xs font-semibold text-[var(--ink)] mt-0.5">
-                                    Textured Woolen Overcoat
-                                </h4>
-                            </div>
+                            <Link to={findWardrobeMatchByImage(winterImg) ? getPieceRoute(findWardrobeMatchByImage(winterImg).categorySlug, findWardrobeMatchByImage(winterImg).piece) : "/wardrobe/winter-collection"} className="block w-full h-full">
+                                <img
+                                    src={winterImg}
+                                    alt="Winter Suit"
+                                    loading="lazy"
+                                    className="w-full h-full object-cover transition-transform duration-[1.8s] group-hover:scale-105"
+                                />
+                                <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm p-4 border border-[var(--hairline)] transition-all duration-500 opacity-0 group-hover:opacity-100">
+                                    <span className="font-luxe text-[8px] uppercase tracking-wider text-[var(--bronze)] block">
+                                        Winter
+                                    </span>
+                                    <h4 className="font-display text-xs font-semibold text-[var(--ink)] mt-0.5">
+                                        Textured Woolen Overcoat
+                                    </h4>
+                                </div>
+                            </Link>
                         </ScrollReveal>
 
                         {/* Box 4 */}
                         <ScrollReveal variant="fade-up" delay={0.1} className="group relative overflow-hidden aspect-[4/5] bg-[var(--bone)] border border-[var(--hairline)] shadow-sm">
-                            <img
-                                src={kurtaImg}
-                                alt="Silk Kurta"
-                                loading="lazy"
-                                className="w-full h-full object-cover transition-transform duration-[1.8s] group-hover:scale-105"
-                            />
-                            <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm p-4 border border-[var(--hairline)] transition-all duration-500 opacity-0 group-hover:opacity-100">
-                                <span className="font-luxe text-[8px] uppercase tracking-wider text-[var(--bronze)] block">
-                                    Silk Sets
-                                </span>
-                                <h4 className="font-display text-xs font-semibold text-[var(--ink)] mt-0.5">
-                                    Mustard Festive Kurta Set
-                                </h4>
-                            </div>
+                            <Link to={findWardrobeMatchByImage(kurtaImg) ? getPieceRoute(findWardrobeMatchByImage(kurtaImg).categorySlug, findWardrobeMatchByImage(kurtaImg).piece) : "/wardrobe/kurta-sets"} className="block w-full h-full">
+                                <img
+                                    src={kurtaImg}
+                                    alt="Silk Kurta"
+                                    loading="lazy"
+                                    className="w-full h-full object-cover transition-transform duration-[1.8s] group-hover:scale-105"
+                                />
+                                <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm p-4 border border-[var(--hairline)] transition-all duration-500 opacity-0 group-hover:opacity-100">
+                                    <span className="font-luxe text-[8px] uppercase tracking-wider text-[var(--bronze)] block">
+                                        Silk Sets
+                                    </span>
+                                    <h4 className="font-display text-xs font-semibold text-[var(--ink)] mt-0.5">
+                                        Mustard Festive Kurta Set
+                                    </h4>
+                                </div>
+                            </Link>
                         </ScrollReveal>
 
                     </div>
