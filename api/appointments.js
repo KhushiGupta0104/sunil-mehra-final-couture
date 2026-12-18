@@ -1,139 +1,130 @@
-import xss from 'xss';
+import {
+    validateAdminRequest,
+    isOriginAllowed,
+    validateAndSanitizeAppointment,
+    forwardToCrm,
+} from './_lib/appointmentSecurity.js';
+
+const RATE_WINDOW_MS = 15 * 60 * 1000;
+const postRateStore = new Map();
+const adminRateStore = new Map();
+
+function getClientIp(req) {
+    const xRealIp = req.headers['x-real-ip'];
+    if (typeof xRealIp === 'string' && xRealIp.trim()) return xRealIp.trim();
+    const xff = req.headers['x-forwarded-for'];
+    if (typeof xff === 'string' && xff.trim()) {
+        return xff.split(',')[0].trim();
+    }
+    return req.socket?.remoteAddress || 'unknown';
+}
+
+function isRateLimited(store, key, maxRequests) {
+    const now = Date.now();
+    // Prune stale buckets periodically
+    if (store.size > 1000) {
+        for (const [k, entry] of store.entries()) {
+            if (entry.resetAt <= now) store.delete(k);
+        }
+    }
+    const existing = store.get(key);
+    if (!existing || existing.resetAt <= now) {
+        store.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
+        return false;
+    }
+    existing.count += 1;
+    return existing.count > maxRequests;
+}
 
 export default async function handler(req, res) {
-    // Enable CORS
-    res.setHeader('Access-Control-Allow-Credentials', true);
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
-    res.setHeader(
-        'Access-Control-Allow-Headers',
-        'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
-    );
+    const origin = req.headers.origin;
+    const reqHost = req.headers.host;
+    const originAllowed = isOriginAllowed(origin, reqHost);
 
-    // Handle OPTIONS preflight request
-    if (req.method === 'OPTIONS') {
-        return res.status(200).end();
+    // Security headers on all API responses
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Vary', 'Origin');
+
+    if (origin && originAllowed) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-api-key');
     }
 
-    // Handle GET for Admin Dashboard
+    if (origin && !originAllowed) {
+        return res.status(403).json({ success: false, error: 'Cross-origin request denied.' });
+    }
+
+    if (req.method === 'OPTIONS') {
+        return res.status(204).end();
+    }
+
+    const clientIp = getClientIp(req);
+
+    // Admin read endpoint
     if (req.method === 'GET') {
-        const apiKey = req.headers['x-admin-api-key'];
-        if (!apiKey || apiKey !== process.env.ADMIN_API_KEY) {
+        if (isRateLimited(adminRateStore, clientIp, 15)) {
+            return res.status(429).json({ error: 'Too many requests, please try again later.' });
+        }
+
+        if (!validateAdminRequest(req)) {
             return res.status(401).json({ error: 'Unauthorized' });
         }
-        // Serverless functions don't have a local filesystem DB. Return empty array to prevent crashing Admin UI.
+
+        // Serverless deployments forward bookings to the CRM webhook rather than local disk.
         return res.status(200).json([]);
     }
 
     if (req.method !== 'POST') {
         return res.status(405).json({
             success: false,
-            error: 'Method Not Allowed. Only POST and GET requests are accepted.'
+            error: 'Method Not Allowed.',
+        });
+    }
+
+    if (isRateLimited(postRateStore, clientIp, 10)) {
+        return res.status(429).json({
+            success: false,
+            error: 'Too many requests, please try again later.',
         });
     }
 
     try {
-        const { name, email, phone, date, interest, message, instagram_handle, liked_dresses, liked_dresses_details } = req.body;
+        // Guard against oversized payloads
+        const contentLength = Number(req.headers['content-length'] || 0);
+        if (contentLength > 32 * 1024) {
+            return res.status(413).json({
+                success: false,
+                error: 'Request payload too large.',
+            });
+        }
 
-        // Basic validation
-        if (!name || !name.trim() || !email || !email.trim()) {
+        const validation = validateAndSanitizeAppointment(req.body);
+        if (!validation.ok) {
             return res.status(400).json({
                 success: false,
-                error: 'Name and email are required.'
+                error: validation.error,
             });
         }
 
-        // Sanitize inputs
-        const safeName = xss(name);
-        const safeEmail = xss(email);
-        const safePhone = phone ? xss(phone) : '';
-        const safeInterest = interest ? xss(interest) : '';
-        const safeMessage = message ? xss(message) : '';
-        const safeInstagram = instagram_handle ? xss(instagram_handle) : '';
-
-        const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
-
-        let crmSuccess = false;
-        let crmError = null;
-
-        // 1. Forward to CRM Webhook
-        const crmWebhookUrl = process.env.CRM_WEBHOOK_URL;
-        const crmWebhookSecret = process.env.CRM_WEBHOOK_SECRET;
-
-        if (crmWebhookUrl && crmWebhookSecret) {
-            console.log(`[Vercel Serverless] Forwarding appointment for "${safeName}" to CRM...`);
-            try {
-                // Ensure appointment_date is a valid ISO string. If not provided, use current date.
-                let isoDate;
-                try {
-                    isoDate = date ? new Date(date).toISOString() : new Date().toISOString();
-                } catch {
-                    isoDate = new Date().toISOString();
-                }
-
-                const crmPayload = {
-                    bride_name: safeName,
-                    appointment_date: isoDate,
-                    contact_email: safeEmail,
-                    contact_phone: safePhone || '',
-                    instagram_handle: safeInstagram || '',
-                    liked_dresses: liked_dresses || [],
-                    liked_dresses_details: liked_dresses_details || [],
-                    notes: `[Interest: ${safeInterest || 'N/A'}] ${safeMessage || ''}`
-                };
-
-                const crmResponse = await fetch(crmWebhookUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-webhook-secret': crmWebhookSecret
-                    },
-                    body: JSON.stringify(crmPayload)
-                });
-
-                if (crmResponse.ok) {
-                    console.log('[Vercel Serverless] Successfully forwarded request to CRM.');
-                    crmSuccess = true;
-                } else {
-                    const text = await crmResponse.text();
-                    console.error(`[Vercel Serverless] CRM Webhook returned status ${crmResponse.status}: ${text}`);
-                    crmError = 'CRM webhook returned an error';
-                }
-            } catch (err) {
-                console.error('[Vercel Serverless] CRM Webhook fetch failed:', err);
-                crmError = 'CRM webhook fetch failed';
-            }
-        } else {
-            console.warn('[Vercel Serverless] CRM_WEBHOOK_URL or CRM_WEBHOOK_SECRET is not configured. Skipping CRM integration.');
-        }
-
-        // If CRM webhook is not configured, return mock success so the frontend doesn't crash for the client
-        if (!crmWebhookUrl) {
-            console.warn('[Vercel Serverless Warning] CRM webhook not configured. Returning simulated success.');
-            return res.status(200).json({
-                success: true,
-                message: 'Your appointment request was simulated successfully. (CRM webhook not configured)'
-            });
-        }
-
-        // If CRM webhook failed, return error
-        if (!crmSuccess) {
-             return res.status(502).json({
+        const crmResult = await forwardToCrm(validation.data);
+        if (crmResult.configured && !crmResult.ok) {
+            return res.status(502).json({
                 success: false,
-                error: crmError || 'Failed to log request. CRM webhook returned an error.'
+                error: 'Unable to submit appointment request right now. Please try again shortly.',
             });
         }
 
         return res.status(200).json({
             success: true,
-            message: 'Your appointment request has been logged successfully.'
+            message: 'Your appointment request has been received.',
         });
-
-    } catch (error) {
-        console.error('[Vercel Serverless Error]:', error);
+    } catch {
         return res.status(500).json({
             success: false,
-            error: 'An internal error occurred while processing your request.'
+            error: 'An internal error occurred while processing your request.',
         });
     }
 }

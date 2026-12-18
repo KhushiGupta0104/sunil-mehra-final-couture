@@ -2,13 +2,17 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import xss from 'xss';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import {
+    validateAdminRequest,
+    isOriginAllowed,
+    validateAndSanitizeAppointment,
+    forwardToCrm,
+} from './api/_lib/appointmentSecurity.js';
 
-// Load environment variables
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -16,171 +20,173 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 5050;
+const MAX_STORED_APPOINTMENTS = 5000;
 
-// Middleware
-app.use(helmet());
-app.use(cors());
-app.use(express.json());
+app.disable('x-powered-by');
+if (process.env.TRUST_PROXY === '1') {
+    app.set('trust proxy', 1);
+}
 
-// Rate Limiting
-const apiLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 10, // Limit each IP to 10 requests per window
-    message: { success: false, error: 'Too many requests, please try again later.' }
+// Security Headers
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: ["'self'"],
+                styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+                fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+                imgSrc: ["'self'", 'data:', 'blob:'],
+                mediaSrc: ["'self'", 'blob:'],
+                connectSrc: ["'self'"],
+                frameAncestors: ["'self'"],
+                baseUri: ["'self'"],
+                formAction: ["'self'"],
+                objectSrc: ["'none'"],
+            },
+        },
+        referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    })
+);
+
+// Restricted CORS allowlist
+app.use(
+    cors({
+        origin(origin, callback) {
+            if (isOriginAllowed(origin, null)) {
+                return callback(null, true);
+            }
+            return callback(new Error('CORS origin not allowed'));
+        },
+        methods: ['GET', 'POST', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'x-admin-api-key'],
+    })
+);
+
+app.use(express.json({ limit: '32kb' }));
+
+// Reject malformed JSON cleanly without exposing stack traces
+app.use((err, req, res, next) => {
+    if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+        return res.status(400).json({ success: false, error: 'Invalid JSON payload.' });
+    }
+    if (err?.message === 'CORS origin not allowed') {
+        return res.status(403).json({ success: false, error: 'Cross-origin request denied.' });
+    }
+    return next(err);
 });
 
-// Local Database Setup
+// Prevent caching of API responses / PII
+app.use('/api', (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    next();
+});
+
+// Rate Limiters
+const postLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, error: 'Too many requests, please try again later.' },
+});
+
+const adminLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 15,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many requests, please try again later.' },
+});
+
+// Local Database Setup with atomic writes and sequential queue
 const DB_FILE = path.join(__dirname, 'appointments.json');
+let writeChain = Promise.resolve();
 
 const readDB = () => {
     try {
         if (!fs.existsSync(DB_FILE)) return [];
         const data = fs.readFileSync(DB_FILE, 'utf8');
-        return JSON.parse(data);
-    } catch (e) {
+        const parsed = JSON.parse(data);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
         return [];
     }
 };
 
-const writeDB = (data) => {
-    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+const appendAppointmentAtomic = (newRecord) => {
+    writeChain = writeChain.then(() => {
+        const db = readDB();
+        db.push(newRecord);
+        const bounded = db.length > MAX_STORED_APPOINTMENTS
+            ? db.slice(db.length - MAX_STORED_APPOINTMENTS)
+            : db;
+        const tmpFile = `${DB_FILE}.${process.pid}.tmp`;
+        fs.writeFileSync(tmpFile, JSON.stringify(bounded, null, 2), { mode: 0o600 });
+        fs.renameSync(tmpFile, DB_FILE);
+    });
+    return writeChain;
 };
 
-// API endpoint to fetch all appointments
-app.get('/api/appointments', (req, res) => {
+// API endpoint to fetch all appointments (Admin only)
+app.get('/api/appointments', adminLimiter, (req, res) => {
     try {
-        const apiKey = req.headers['x-admin-api-key'];
-        if (!apiKey || apiKey !== process.env.ADMIN_API_KEY) {
+        if (!validateAdminRequest(req)) {
             return res.status(401).json({ error: 'Unauthorized' });
         }
         const db = readDB();
-        res.json(db);
-    } catch (error) {
-        res.status(500).json({ error: 'Failed to fetch appointments' });
+        return res.json(db);
+    } catch {
+        return res.status(500).json({ error: 'Failed to fetch appointments' });
     }
 });
 
 // API endpoint to receive appointment requests
-app.post('/api/appointments', apiLimiter, async (req, res) => {
+app.post('/api/appointments', postLimiter, async (req, res) => {
     try {
-        const { name, email, phone, date, interest, message, instagram_handle, liked_dresses, liked_dresses_details } = req.body;
-
-        // Basic validation
-        if (!name || !name.trim() || !email || !email.trim()) {
+        const validation = validateAndSanitizeAppointment(req.body);
+        if (!validation.ok) {
             return res.status(400).json({
                 success: false,
-                error: 'Name and email are required.'
+                error: validation.error,
             });
         }
 
-        // Sanitize inputs
-        const safeName = xss(name);
-        const safeEmail = xss(email);
-        const safePhone = phone ? xss(phone) : '';
-        const safeInterest = interest ? xss(interest) : '';
-        const safeMessage = message ? xss(message) : '';
-        const safeInstagram = instagram_handle ? xss(instagram_handle) : '';
-
+        const safeData = validation.data;
         const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
 
-        // 0. Save to local DB
         const newAppointment = {
             id: Date.now().toString(),
             timestamp,
-            name: safeName,
-            email: safeEmail,
-            phone: safePhone,
-            date,
-            interest: safeInterest,
-            message: safeMessage,
-            instagram_handle: safeInstagram,
-            liked_dresses
+            name: safeData.name,
+            email: safeData.email,
+            phone: safeData.phone,
+            date: safeData.date,
+            interest: safeData.interest,
+            notes: safeData.notes,
+            instagram_handle: safeData.instagram_handle,
+            liked_dresses: safeData.liked_dresses,
         };
-        const db = readDB();
-        db.push(newAppointment);
-        writeDB(db);
 
-        let crmSuccess = false;
-        let crmError = null;
+        await appendAppointmentAtomic(newAppointment);
 
-        // 1. Forward to CRM Webhook
-        const crmWebhookUrl = process.env.CRM_WEBHOOK_URL;
-        const crmWebhookSecret = process.env.CRM_WEBHOOK_SECRET;
-
-        if (crmWebhookUrl && crmWebhookSecret) {
-            console.log(`[Backend] Forwarding appointment for "${name}" to CRM...`);
-            try {
-                // Ensure appointment_date is a valid ISO string. If not provided, use current date.
-                let isoDate;
-                try {
-                    isoDate = date ? new Date(date).toISOString() : new Date().toISOString();
-                } catch {
-                    isoDate = new Date().toISOString();
-                }
-
-                const crmPayload = {
-                    bride_name: name,
-                    appointment_date: isoDate,
-                    contact_email: email,
-                    contact_phone: phone || '',
-                    instagram_handle: instagram_handle || '',
-                    liked_dresses: liked_dresses || [],
-                    liked_dresses_details: liked_dresses_details || [],
-                    notes: `[Interest: ${interest || 'N/A'}] ${message || ''}`
-                };
-
-                const crmResponse = await fetch(crmWebhookUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-webhook-secret': crmWebhookSecret
-                    },
-                    body: JSON.stringify(crmPayload)
-                });
-
-                if (crmResponse.ok) {
-                    console.log('[Backend] Successfully forwarded request to CRM.');
-                    crmSuccess = true;
-                } else {
-                    const text = await crmResponse.text();
-                    console.error(`[Backend] CRM Webhook returned status ${crmResponse.status}: ${text}`);
-                    crmError = 'CRM webhook returned an error';
-                }
-            } catch (err) {
-                console.error('[Backend] CRM Webhook fetch failed:', err);
-                crmError = 'CRM webhook fetch failed';
-            }
-        } else {
-            console.warn('[Backend] CRM_WEBHOOK_URL or CRM_WEBHOOK_SECRET is not configured. Skipping CRM integration.');
-        }
-
-        // If CRM webhook is not configured, return mock success
-        if (!crmWebhookUrl) {
-            console.warn('[Backend Warning] CRM webhook not configured. Logging locally only.');
-            return res.status(200).json({
-                success: true,
-                message: 'Your appointment request was simulated successfully. (CRM webhook not configured)'
-            });
-        }
-
-        // If CRM webhook failed, return error
-        if (!crmSuccess) {
-             return res.status(502).json({
+        const crmResult = await forwardToCrm(safeData);
+        if (crmResult.configured && !crmResult.ok) {
+            return res.status(502).json({
                 success: false,
-                error: crmError || 'Failed to log request. CRM webhook returned an error.'
+                error: 'Unable to submit appointment request right now. Please try again shortly.',
             });
         }
 
         return res.status(200).json({
             success: true,
-            message: 'Your appointment request has been logged successfully.'
+            message: 'Your appointment request has been received.',
         });
-
-    } catch (error) {
-        console.error('[Backend Error]:', error);
+    } catch {
         return res.status(500).json({
             success: false,
-            error: 'An internal error occurred. Please try again later.'
+            error: 'An internal error occurred. Please try again later.',
         });
     }
 });

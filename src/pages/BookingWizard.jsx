@@ -322,6 +322,8 @@ export default function BookingWizard({ onCurationChange }) {
                       <input
                         type="text"
                         required
+                        minLength={2}
+                        maxLength={100}
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         className="block w-full bg-transparent border-0 border-b border-[rgba(250,246,239,0.2)] pl-8 py-3 focus:ring-0 focus:border-[var(--champagne)] text-[var(--bone)] text-sm transition-colors placeholder-[var(--bone)]/40"
@@ -335,6 +337,7 @@ export default function BookingWizard({ onCurationChange }) {
                         <input
                           type="email"
                           required
+                          maxLength={150}
                           pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
                           title="Please provide a valid email address."
                           value={email}
@@ -348,6 +351,7 @@ export default function BookingWizard({ onCurationChange }) {
                         <input
                           type="tel"
                           required
+                          maxLength={20}
                           pattern="[0-9+\s().-]{10,20}"
                           title="Please provide a valid phone number."
                           value={phone}
@@ -362,6 +366,7 @@ export default function BookingWizard({ onCurationChange }) {
                       <AtSign size={16} className="absolute left-0 top-1/2 -translate-y-1/2 text-[var(--bone)]/40 group-focus-within:text-[var(--champagne)] transition-colors" />
                       <input
                         type="text"
+                        maxLength={35}
                         value={instagram}
                         onChange={(e) => setInstagram(e.target.value)}
                         className="block w-full bg-transparent border-0 border-b border-[rgba(250,246,239,0.2)] pl-8 py-3 focus:ring-0 focus:border-[var(--champagne)] text-[var(--bone)] text-sm transition-colors placeholder-[var(--bone)]/40"
@@ -374,6 +379,7 @@ export default function BookingWizard({ onCurationChange }) {
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         rows={1}
+                        maxLength={1000}
                         className="block w-full bg-transparent border-0 border-b border-[rgba(250,246,239,0.2)] py-3 focus:ring-0 focus:border-[var(--champagne)] text-[var(--bone)] text-sm transition-colors placeholder-[var(--bone)]/40 resize-none"
                         placeholder="Any preferences or styles you love? (Optional)"
                       />

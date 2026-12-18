@@ -84,12 +84,6 @@ export default function CampaignReel() {
                 {/* End spacer to allow last item to align left on desktop */}
                 <div className="flex-shrink-0 w-[5vw] sm:w-[10vw] lg:w-[20vw]" aria-hidden="true" />
             </div>
-
-            <style dangerouslySetInnerHTML={{__html: `
-                .hide-scrollbar::-webkit-scrollbar {
-                    display: none;
-                }
-            `}} />
         </section>
     );
 }
