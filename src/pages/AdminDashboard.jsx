@@ -110,7 +110,7 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[var(--section-dark-bg)] flex items-center justify-center text-[var(--champagne)]">
+      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center text-[#c9b48b]">
         <Clock className="animate-spin" size={32} />
       </div>
     );
@@ -118,17 +118,17 @@ export default function AdminDashboard() {
 
   if (!apiKey) {
     return (
-      <div className="min-h-screen bg-[var(--section-dark-bg)] text-[var(--bone)] flex items-center justify-center p-6">
-        <div className="w-full max-w-md border border-[rgba(250,246,239,0.1)] bg-[rgba(250,246,239,0.02)] p-8 sm:p-10 rounded-sm space-y-6">
+      <div className="min-h-screen bg-[#0a0a0a] text-[#f8f6f0] flex items-center justify-center p-6">
+        <div className="w-full max-w-md border border-white/10 bg-white/[0.03] p-8 sm:p-10 rounded-sm space-y-6">
           <div className="space-y-2">
-            <p className="font-luxe text-[10px] tracking-[0.3em] uppercase text-[var(--champagne)]">
+            <p className="font-luxe text-[10px] tracking-[0.3em] uppercase text-[#c9b48b]">
               Sunil Mehra · Atelier Admin
             </p>
-            <h1 className="font-display text-3xl text-[var(--bone)] flex items-center gap-3">
-              <Lock size={22} className="text-[var(--champagne)]" />
+            <h1 className="font-display text-3xl text-[#f8f6f0] flex items-center gap-3">
+              <Lock size={22} className="text-[#c9b48b]" />
               Admin Access
             </h1>
-            <p className="text-xs text-[var(--bone)]/60 font-light">
+            <p className="text-xs text-[#f8f6f0]/70 font-light">
               Enter your Admin API Key to view client booking requests.
             </p>
           </div>
@@ -141,7 +141,7 @@ export default function AdminDashboard() {
 
           <form onSubmit={handleLogin} className="space-y-6">
             <div>
-              <label htmlFor="admin-api-key" className="block font-luxe text-[10px] uppercase tracking-[0.25em] text-[var(--bone)]/50 mb-2">
+              <label htmlFor="admin-api-key" className="block font-luxe text-[10px] uppercase tracking-[0.25em] text-[#f8f6f0]/65 mb-2">
                 Admin API Key
               </label>
               <input
@@ -152,20 +152,20 @@ export default function AdminDashboard() {
                 value={apiKeyInput}
                 onChange={(e) => setApiKeyInput(e.target.value)}
                 placeholder="Enter key..."
-                className="w-full bg-transparent border border-[rgba(250,246,239,0.2)] focus:border-[var(--champagne)] px-4 py-3 text-sm text-[var(--bone)] outline-none transition-colors"
+                className="w-full bg-transparent border border-white/20 focus:border-[#c9b48b] px-4 py-3 text-sm text-[#f8f6f0] outline-none transition-colors"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full bg-[var(--champagne)] text-[var(--ink)] hover:bg-[var(--bone)] py-3.5 text-[10px] tracking-[0.3em] font-luxe uppercase transition-colors"
+              className="w-full bg-[#c9b48b] text-[#0a0a0a] hover:bg-[#f8f6f0] py-3.5 text-[10px] tracking-[0.3em] font-luxe uppercase transition-colors"
             >
               Sign In
             </button>
           </form>
 
           <div className="pt-2 text-center">
-            <Link to="/" className="text-xs text-[var(--bone)]/50 hover:text-[var(--champagne)] transition-colors">
+            <Link to="/" className="text-xs text-[#f8f6f0]/65 hover:text-[#c9b48b] transition-colors">
               ← Return to Website
             </Link>
           </div>

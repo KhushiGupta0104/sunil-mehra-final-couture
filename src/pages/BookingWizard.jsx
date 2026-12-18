@@ -219,7 +219,7 @@ export default function BookingWizard({ onCurationChange }) {
 
         {/* Floating Action Bar */}
         <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50">
-          <div className="bg-[var(--section-dark-bg)]/80 backdrop-blur-xl border border-[rgba(250,246,239,0.1)] p-2 rounded-full shadow-2xl flex items-center gap-6 pl-8 pr-2 transition-all duration-500 hover:border-[rgba(250,246,239,0.2)]">
+          <div className="bg-[#0a0a0a]/85 backdrop-blur-xl border border-[rgba(250,246,239,0.1)] p-2 rounded-full shadow-2xl flex items-center gap-6 pl-8 pr-2 transition-all duration-500 hover:border-[rgba(250,246,239,0.2)]">
             <div className="flex items-center gap-3">
               <div className="flex -space-x-2">
                 {likedDresses.length > 0 ? (

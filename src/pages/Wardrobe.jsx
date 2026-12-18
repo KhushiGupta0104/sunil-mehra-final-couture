@@ -102,7 +102,7 @@ export default function Wardrobe() {
                         className="w-full h-full object-cover object-top opacity-60"
                         style={{ filter: "brightness(0.6) contrast(1.1)" }}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-b from-[var(--ink)]/50 via-[var(--ink)]/30 to-[var(--ink)]/80 mix-blend-multiply" />
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/50 via-[#0a0a0a]/30 to-[#0a0a0a]/80 mix-blend-multiply" />
                 </div>
                 
                 <motion.div

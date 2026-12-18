@@ -90,10 +90,10 @@ export default function Lightbox({
                     onTouchStart={handleTouchStart}
                     onTouchMove={handleTouchMove}
                     onTouchEnd={handleTouchEnd}
-                    className="fixed inset-0 z-[120] flex flex-col bg-[var(--section-dark-bg)]/98 backdrop-blur-2xl text-[var(--bone)] overflow-y-auto lg:overflow-hidden"
+                    className="fixed inset-0 z-[120] flex flex-col bg-[#0a0a0a]/[0.97] backdrop-blur-2xl text-[#f8f6f0] overflow-y-auto lg:overflow-hidden"
                 >
                     {/* Grain overlay */}
-                    <div className="fixed inset-0 grain opacity-40 pointer-events-none" />
+                    <div className="fixed inset-0 grain opacity-30 pointer-events-none" />
 
                     {/* Top Bar */}
                     <div className="relative lg:absolute top-0 left-0 w-full px-6 py-4 md:px-10 md:py-6 flex justify-between items-center z-20 shrink-0">
@@ -103,7 +103,7 @@ export default function Lightbox({
                                     initial={{ opacity: 0, y: -10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ delay: 0.15 }}
-                                    className="font-luxe text-[10px] md:text-[11px] uppercase tracking-[0.3em] text-[var(--champagne)]"
+                                    className="font-luxe text-[10px] md:text-[11px] uppercase tracking-[0.3em] text-[#c9b48b]"
                                 >
                                     {title}
                                 </motion.span>
@@ -113,7 +113,7 @@ export default function Lightbox({
                                     initial={{ opacity: 0, y: -10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ delay: 0.25 }}
-                                    className="font-luxe text-[9px] uppercase tracking-[0.2em] text-[var(--bone)]/50"
+                                    className="font-luxe text-[9px] uppercase tracking-[0.2em] text-[#f8f6f0]/70"
                                 >
                                     {indexInfo}
                                 </motion.span>
@@ -122,10 +122,10 @@ export default function Lightbox({
 
                         <button
                             onClick={onClose}
-                            className="group flex items-center justify-center w-11 h-11 rounded-full border border-white/10 hover:border-[var(--champagne)]/40 hover:bg-[rgba(250,246,239,0.06)] transition-colors duration-300"
+                            className="group flex items-center justify-center w-11 h-11 rounded-full border border-white/15 bg-black/40 hover:border-[#c9b48b]/60 hover:bg-white/10 transition-colors duration-300"
                             aria-label="Close lightbox"
                         >
-                            <X size={20} strokeWidth={1.25} className="text-[var(--bone)] group-hover:text-[var(--champagne)] transition-colors duration-300" />
+                            <X size={20} strokeWidth={1.25} className="text-[#f8f6f0] group-hover:text-[#c9b48b] transition-colors duration-300" />
                         </button>
                     </div>
 
@@ -138,7 +138,7 @@ export default function Lightbox({
                                     {hasMultipleImages && onPrev && (
                                         <button
                                             onClick={onPrev}
-                                            className="absolute left-2 md:left-4 z-20 w-10 h-10 rounded-full bg-black/40 border border-white/10 flex items-center justify-center text-[var(--bone)]/70 hover:text-[var(--champagne)] hover:border-[var(--champagne)]/50 transition-all"
+                                            className="absolute left-2 md:left-4 z-20 w-10 h-10 rounded-full bg-black/60 border border-white/20 flex items-center justify-center text-[#f8f6f0]/80 hover:text-[#c9b48b] hover:border-[#c9b48b]/60 transition-all"
                                             aria-label="Previous image"
                                         >
                                             <ChevronLeft size={22} strokeWidth={1.25} />
@@ -162,14 +162,14 @@ export default function Lightbox({
                                                 />
                                             </motion.div>
                                         ) : (
-                                            <div className="w-full max-w-md aspect-[3/4] border border-white/15 bg-white/[0.03] flex flex-col items-center justify-center text-center p-8 gap-3">
-                                                <span className="font-luxe text-[9px] uppercase tracking-[0.35em] text-[var(--champagne)]">
+                                            <div className="w-full max-w-md aspect-[3/4] border border-white/15 bg-white/[0.04] flex flex-col items-center justify-center text-center p-8 gap-3">
+                                                <span className="font-luxe text-[9px] uppercase tracking-[0.35em] text-[#c9b48b]">
                                                     Sunil Mehra Atelier
                                                 </span>
-                                                <p className="font-display text-2xl text-[var(--bone)]/80">
+                                                <p className="font-display text-2xl text-[#f8f6f0]">
                                                     Visual Archive Pending
                                                 </p>
-                                                <p className="font-body text-xs text-[var(--bone)]/50 max-w-xs leading-relaxed">
+                                                <p className="font-body text-xs text-[#f8f6f0]/70 max-w-xs leading-relaxed">
                                                     Full garment specifications are available alongside. Contact our flagship concierge to view fabric swatches and studio pieces in person.
                                                 </p>
                                             </div>
@@ -179,7 +179,7 @@ export default function Lightbox({
                                     {hasMultipleImages && onNext && (
                                         <button
                                             onClick={onNext}
-                                            className="absolute right-2 md:right-4 z-20 w-10 h-10 rounded-full bg-black/40 border border-white/10 flex items-center justify-center text-[var(--bone)]/70 hover:text-[var(--champagne)] hover:border-[var(--champagne)]/50 transition-all"
+                                            className="absolute right-2 md:right-4 z-20 w-10 h-10 rounded-full bg-black/60 border border-white/20 flex items-center justify-center text-[#f8f6f0]/80 hover:text-[#c9b48b] hover:border-[#c9b48b]/60 transition-all"
                                             aria-label="Next image"
                                         >
                                             <ChevronRight size={22} strokeWidth={1.25} />
@@ -199,8 +199,8 @@ export default function Lightbox({
                                                     onClick={() => onSelectImage && onSelectImage(thumb)}
                                                     className={`relative w-12 h-16 shrink-0 overflow-hidden border transition-all duration-300 ${
                                                         active
-                                                            ? "border-[var(--champagne)] opacity-100 scale-105"
-                                                            : "border-white/15 opacity-50 hover:opacity-85"
+                                                            ? "border-[#c9b48b] opacity-100 scale-105"
+                                                            : "border-white/20 opacity-60 hover:opacity-90"
                                                     }`}
                                                 >
                                                     <img
@@ -217,33 +217,33 @@ export default function Lightbox({
 
                             {/* Right: Garment Specification Panel */}
                             <div className="lg:col-span-5 flex flex-col justify-center lg:h-full lg:overflow-y-auto lg:pr-2">
-                                <div className="border-t lg:border-t-0 lg:border-l border-white/10 pt-6 lg:pt-2 lg:pl-10 space-y-6">
+                                <div className="border-t lg:border-t-0 lg:border-l border-white/15 pt-6 lg:pt-2 lg:pl-10 space-y-6">
                                     <div>
                                         {subtitle && (
-                                            <span className="font-luxe text-[9px] uppercase tracking-[0.35em] text-[var(--champagne)] block mb-2">
+                                            <span className="font-luxe text-[10px] uppercase tracking-[0.35em] text-[#c9b48b] block mb-2">
                                                 {subtitle}
                                             </span>
                                         )}
-                                        <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl text-[var(--bone)] leading-tight">
+                                        <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl text-[#f8f6f0] leading-tight">
                                             {piece.name}
                                         </h2>
                                     </div>
 
                                     {piece.description && (
-                                        <p className="font-body text-sm text-[var(--bone)]/75 leading-relaxed font-light">
+                                        <p className="font-body text-sm text-[#f8f6f0]/85 leading-relaxed font-light">
                                             {piece.description}
                                         </p>
                                     )}
 
                                     {piece.looksBreakdown && piece.looksBreakdown.length > 0 ? (
-                                        <div className="space-y-5 pt-2 border-t border-white/10">
+                                        <div className="space-y-5 pt-4 border-t border-white/15">
                                             {piece.looksBreakdown.map((sub, idx) => (
                                                 <div key={idx} className="space-y-2">
-                                                    <h3 className="font-luxe text-[11px] uppercase tracking-[0.2em] text-[var(--champagne)]">
+                                                    <h3 className="font-luxe text-[11px] uppercase tracking-[0.2em] text-[#c9b48b]">
                                                         {sub.title}
                                                     </h3>
                                                     {sub.description && (
-                                                        <p className="font-body text-xs text-[var(--bone)]/70 leading-relaxed font-light">
+                                                        <p className="font-body text-xs text-[#f8f6f0]/80 leading-relaxed font-light">
                                                             {sub.description}
                                                         </p>
                                                     )}
@@ -252,7 +252,7 @@ export default function Lightbox({
                                                             {sub.details.map((d, dIdx) => (
                                                                 <span
                                                                     key={dIdx}
-                                                                    className="px-3 py-1 border border-white/15 text-[10px] font-luxe uppercase tracking-[0.14em] text-[var(--bone)]/85 bg-white/[0.02]"
+                                                                    className="px-3 py-1 border border-white/20 text-[10px] font-luxe uppercase tracking-[0.14em] text-[#f8f6f0]/90 bg-white/[0.04]"
                                                                 >
                                                                     {d}
                                                                 </span>
@@ -264,15 +264,15 @@ export default function Lightbox({
                                         </div>
                                     ) : (
                                         piece.details && piece.details.length > 0 && (
-                                            <div className="space-y-3 pt-2 border-t border-white/10">
-                                                <span className="font-luxe text-[9px] uppercase tracking-[0.3em] text-[var(--champagne)] block">
+                                            <div className="space-y-3 pt-4 border-t border-white/15">
+                                                <span className="font-luxe text-[10px] uppercase tracking-[0.3em] text-[#c9b48b] block">
                                                     Craft &amp; Details
                                                 </span>
                                                 <div className="flex flex-wrap gap-2">
                                                     {piece.details.map((detail, idx) => (
                                                         <span
                                                             key={idx}
-                                                            className="px-3 py-1.5 border border-white/15 text-[10px] font-luxe uppercase tracking-[0.14em] text-[var(--bone)]/85 bg-white/[0.02]"
+                                                            className="px-3 py-1.5 border border-white/20 text-[10px] font-luxe uppercase tracking-[0.14em] text-[#f8f6f0]/90 bg-white/[0.04]"
                                                         >
                                                             {detail}
                                                         </span>
@@ -283,8 +283,8 @@ export default function Lightbox({
                                     )}
 
                                     {piece.bottom && (
-                                        <div className="text-xs font-body text-[var(--bone)]/75">
-                                            <span className="font-luxe text-[9px] uppercase tracking-[0.25em] text-[var(--champagne)] mr-2">
+                                        <div className="text-xs font-body text-[#f8f6f0]/85">
+                                            <span className="font-luxe text-[10px] uppercase tracking-[0.25em] text-[#c9b48b] mr-2">
                                                 Trousers / Bottom:
                                             </span>
                                             {piece.bottom}
@@ -292,23 +292,23 @@ export default function Lightbox({
                                     )}
 
                                     {(piece.modelSize || piece.modelHeight) && (
-                                        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/10">
+                                        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/15">
                                             {piece.modelSize && (
                                                 <div>
-                                                    <span className="font-luxe text-[8px] uppercase tracking-[0.28em] text-[var(--bone)]/45 block mb-1">
+                                                    <span className="font-luxe text-[9px] uppercase tracking-[0.28em] text-[#c9b48b] block mb-1">
                                                         Model Wearing Size
                                                     </span>
-                                                    <span className="font-display text-base text-[var(--bone)]">
+                                                    <span className="font-display text-base text-[#f8f6f0]">
                                                         {piece.modelSize}
                                                     </span>
                                                 </div>
                                             )}
                                             {piece.modelHeight && (
                                                 <div>
-                                                    <span className="font-luxe text-[8px] uppercase tracking-[0.28em] text-[var(--bone)]/45 block mb-1">
+                                                    <span className="font-luxe text-[9px] uppercase tracking-[0.28em] text-[#c9b48b] block mb-1">
                                                         Model Height
                                                     </span>
-                                                    <span className="font-display text-base text-[var(--bone)]">
+                                                    <span className="font-display text-base text-[#f8f6f0]">
                                                         {piece.modelHeight}
                                                     </span>
                                                 </div>
@@ -320,7 +320,7 @@ export default function Lightbox({
                                         <Link
                                             to="/appointment"
                                             onClick={onClose}
-                                            className="inline-flex items-center justify-center w-full sm:w-auto px-8 py-3.5 bg-[var(--bronze)] hover:bg-[var(--champagne)] hover:text-[var(--ink)] text-[var(--bone)] font-luxe text-[10px] uppercase tracking-[0.3em] transition-all duration-300"
+                                            className="inline-flex items-center justify-center w-full sm:w-auto px-8 py-3.5 bg-[#8b6f47] hover:bg-[#c9b48b] hover:text-[#0a0a0a] text-[#f8f6f0] font-luxe text-[10px] uppercase tracking-[0.3em] transition-all duration-300"
                                         >
                                             Request Private Fitting
                                         </Link>
@@ -337,7 +337,7 @@ export default function Lightbox({
                                     className="absolute left-0 top-0 w-[15vw] h-full z-10 flex items-center justify-start pl-4 md:pl-10 group cursor-pointer"
                                     aria-label="Previous image"
                                 >
-                                    <div className="flex items-center justify-center text-[var(--bone)]/30 group-hover:text-[var(--champagne)] transition-all duration-500 transform group-hover:-translate-x-2">
+                                    <div className="flex items-center justify-center text-[#f8f6f0]/50 group-hover:text-[#c9b48b] transition-all duration-500 transform group-hover:-translate-x-2">
                                         <ChevronLeft size={40} strokeWidth={1} />
                                     </div>
                                 </button>
@@ -349,7 +349,7 @@ export default function Lightbox({
                                     className="absolute right-0 top-0 w-[15vw] h-full z-10 flex items-center justify-end pr-4 md:pr-10 group cursor-pointer"
                                     aria-label="Next image"
                                 >
-                                    <div className="flex items-center justify-center text-[var(--bone)]/30 group-hover:text-[var(--champagne)] transition-all duration-500 transform group-hover:translate-x-2">
+                                    <div className="flex items-center justify-center text-[#f8f6f0]/50 group-hover:text-[#c9b48b] transition-all duration-500 transform group-hover:translate-x-2">
                                         <ChevronRight size={40} strokeWidth={1} />
                                     </div>
                                 </button>
@@ -381,12 +381,12 @@ export default function Lightbox({
                                         className="mt-8 text-center px-6 pointer-events-none shrink-0 space-y-1"
                                     >
                                         {piece?.name && (
-                                            <p className="font-display text-[var(--bone)] text-lg md:text-xl font-light tracking-wide drop-shadow-md">
+                                            <p className="font-display text-[#f8f6f0] text-lg md:text-xl font-light tracking-wide drop-shadow-md">
                                                 {piece.name}
                                             </p>
                                         )}
                                         {subtitle && (
-                                            <p className={piece?.name ? "font-luxe text-[10px] uppercase tracking-[0.25em] text-[var(--champagne)]" : "font-display text-[var(--bone)] text-lg md:text-xl font-light tracking-wide drop-shadow-md"}>
+                                            <p className={piece?.name ? "font-luxe text-[10px] uppercase tracking-[0.25em] text-[#c9b48b]" : "font-display text-[#f8f6f0] text-lg md:text-xl font-light tracking-wide drop-shadow-md"}>
                                                 {subtitle}
                                             </p>
                                         )}
